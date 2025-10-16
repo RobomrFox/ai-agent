@@ -14,13 +14,20 @@ def main():
     # Create a new client
     client = genai.Client(api_key=api_key)
 
+    # Arguments with the program
     args = sys.argv[1:]
+    verbose = "--verbose" in args
 
-    if not args:
-        print("No arguments")
-        sys.exit()
+    user_prompt = None
 
-    user_prompt = " ".join(sys.argv[1:])
+    for a in args: 
+        if not a.startswith("-"):
+            user_prompt = a
+            break
+
+    if not user_prompt:
+        print("No prompt provide")
+        sys.exit(1)
 
     # Storing History
     messages = [
@@ -33,9 +40,13 @@ def main():
         contents=messages
     )
 
-    print(response.text)
+    # Verbose flag to toggle more info
+    if verbose:
+        print(f"User prompt: {user_prompt}")
+        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
 
-    print(f'Prompt tokens: {response.usage_metadata.prompt_token_count}\nResponse tokens: {response.usage_metadata.candidates_token_count}')
+    print(response.text)
 
 
 if __name__ == "__main__":
